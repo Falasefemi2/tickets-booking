@@ -87,8 +87,6 @@ func TestApplyIsIdempotent(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
-	resetMigrations(t, ctx, pool)
-
 	if err := Apply(ctx, pool); err != nil {
 		t.Fatalf("first Apply() error: %v", err)
 	}
@@ -114,8 +112,6 @@ func TestApplyConcurrentRunners(t *testing.T) {
 	pool := testPool(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-
-	resetMigrations(t, ctx, pool)
 
 	errc := make(chan error, 2)
 	for range 2 {
@@ -143,6 +139,10 @@ func TestApplyConcurrentRunners(t *testing.T) {
 
 // testPool connects to TEST_DATABASE_URL and skips when it is not configured,
 // so unit tests still run on a machine without a database.
+//
+// Note: this package never drops tables. `go test ./...` runs packages in
+// parallel, and other packages apply migrations too; destructive setup here
+// would race with them. Idempotency is still proven by applying twice.
 func testPool(t *testing.T) *pgxpool.Pool {
 	t.Helper()
 
@@ -164,11 +164,4 @@ func testPool(t *testing.T) *pgxpool.Pool {
 	}
 	t.Cleanup(pool.Close)
 	return pool
-}
-
-func resetMigrations(t *testing.T, ctx context.Context, pool *pgxpool.Pool) {
-	t.Helper()
-	if _, err := pool.Exec(ctx, "DROP TABLE IF EXISTS schema_migrations"); err != nil {
-		t.Fatalf("reset schema_migrations: %v", err)
-	}
 }
