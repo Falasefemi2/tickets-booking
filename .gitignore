@@ -1,0 +1,16 @@
+# local secrets / config
+.env
+
+# build artifacts
+/bin/
+*.exe
+*.exe~
+*.test
+*.out
+coverage.*
+
+# editor / OS noise
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
