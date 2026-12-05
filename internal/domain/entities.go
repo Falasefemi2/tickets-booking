@@ -108,3 +108,70 @@ type ScreeningFilter struct {
 	To       *time.Time
 	Status   *ScreeningStatus
 }
+
+type SeatStatus string
+
+const (
+	SeatAvailable SeatStatus = "available"
+	SeatHeld      SeatStatus = "held"
+	SeatSold      SeatStatus = "sold"
+)
+
+type ScreeningSeatView struct {
+	SeatID     int64
+	RowLabel   string
+	SeatNumber int
+	SeatType   SeatType
+	Status     SeatStatus
+	PriceCents int64
+}
+
+type SeatMap struct {
+	ScreeningID    int64
+	MovieTitle     string
+	HallName       string
+	CinemaName     string
+	StartsAt       time.Time
+	BasePriceCents int64
+	Seats          []ScreeningSeatView
+}
+
+type Hold struct {
+	ID          string
+	UserID      int64
+	ScreeningID int64
+	SeatIDs     []int64
+	TotalCents  int64
+	ExpiresAt   time.Time
+}
+
+type BookingStatus string
+
+const (
+	BookingConfirmed BookingStatus = "confirmed"
+	BookingCancelled BookingStatus = "cancelled"
+)
+
+type BookingSeat struct {
+	SeatID         int64
+	RowLabel       string
+	SeatNumber     int
+	UnitPriceCents int64
+}
+
+type Booking struct {
+	ID          int64
+	Reference   string
+	UserID      int64
+	ScreeningID int64
+	Status      BookingStatus
+	TotalCents  int64
+	CreatedAt   time.Time
+	CancelledAt *time.Time
+
+	MovieTitle string
+	HallName   string
+	CinemaName string
+	StartsAt   time.Time
+	Seats      []BookingSeat
+}

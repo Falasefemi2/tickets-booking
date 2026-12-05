@@ -14,3 +14,6 @@ coverage.*
 .idea/
 .DS_Store
 Thumbs.db
+
+# personal learning notes — never commit
+/building-from-scratch.md

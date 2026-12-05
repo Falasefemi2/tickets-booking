@@ -66,10 +66,33 @@ func TestLoad(t *testing.T) {
 				if cfg.ShutdownTimeout != 15*time.Second {
 					t.Errorf("ShutdownTimeout = %v, want 15s", cfg.ShutdownTimeout)
 				}
+				if cfg.HoldTTL != 10*time.Minute {
+					t.Errorf("HoldTTL = %v, want default 10m", cfg.HoldTTL)
+				}
 				if cfg.LogLevel != slog.LevelInfo {
 					t.Errorf("LogLevel = %v, want info", cfg.LogLevel)
 				}
 			},
+		},
+		{
+			name:      "explicit hold ttl",
+			overrides: merge(validEnv(), map[string]string{"HOLD_TTL": "15m"}),
+			check: func(t *testing.T, cfg Config) {
+				t.Helper()
+				if cfg.HoldTTL != 15*time.Minute {
+					t.Errorf("HoldTTL = %v, want 15m", cfg.HoldTTL)
+				}
+			},
+		},
+		{
+			name:        "zero hold ttl is rejected",
+			overrides:   merge(validEnv(), map[string]string{"HOLD_TTL": "0"}),
+			wantErrPart: []string{"HOLD_TTL must be greater than zero"},
+		},
+		{
+			name:        "unparseable hold ttl is rejected",
+			overrides:   merge(validEnv(), map[string]string{"HOLD_TTL": "ten minutes"}),
+			wantErrPart: []string{"HOLD_TTL must be a duration"},
 		},
 		{
 			name:        "missing DATABASE_URL",

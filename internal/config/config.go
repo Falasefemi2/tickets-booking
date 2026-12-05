@@ -14,6 +14,7 @@ const (
 	defaultHTTPAddr   = ":8080"
 	defaultLogLevel   = "info"
 	defaultSessionTTL = 168 * time.Hour // 7 days
+	defaultHoldTTL    = 10 * time.Minute
 )
 
 type Config struct {
@@ -21,6 +22,7 @@ type Config struct {
 	DB              DBConfig
 	ShutdownTimeout time.Duration
 	SessionTTL      time.Duration
+	HoldTTL         time.Duration
 	LogLevel        slog.Level
 }
 
@@ -93,11 +95,30 @@ func Load() (Config, error) {
 		}
 	}
 
+	// How long a customer may sit on an unpaid hold before it is released.
+	// Too long blocks seats that someone else would have bought; too short
+	// interrupts a checkout.
+	holdTTL := defaultHoldTTL
+	if raw := strings.TrimSpace(os.Getenv("HOLD_TTL")); raw != "" {
+		d, err := time.ParseDuration(raw)
+		switch {
+		case err != nil:
+			errs = append(errs, fmt.Errorf(
+				"HOLD_TTL must be a duration such as 10m or 15m, got %q", raw))
+		case d <= 0:
+			errs = append(errs, fmt.Errorf(
+				"HOLD_TTL must be greater than zero, got %q", raw))
+		default:
+			holdTTL = d
+		}
+	}
+
 	cfg := Config{
 		HTTPAddr:        httpAddr,
 		DB:              db,
 		ShutdownTimeout: shutdownTimeout,
 		SessionTTL:      sessionTTL,
+		HoldTTL:         holdTTL,
 		LogLevel:        level,
 	}
 	if len(errs) > 0 {

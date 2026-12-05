@@ -12,8 +12,6 @@ import (
 	"github.com/Falasefemi2/ticket/internal/store"
 )
 
-// catalogFixture creates one cinema, one hall with two seats, one movie and
-// one screening with inventory. Returns the ids the assertions need.
 type catalogFixture struct {
 	cinemaID    int64
 	hallID      int64
@@ -21,7 +19,12 @@ type catalogFixture struct {
 	screeningID int64
 }
 
-func newCatalogFixture(t *testing.T, ctx context.Context, tx pgx.Tx, startsAt time.Time) catalogFixture {
+func newCatalogFixture(
+	t *testing.T,
+	ctx context.Context,
+	tx pgx.Tx,
+	startsAt time.Time,
+) catalogFixture {
 	t.Helper()
 
 	var f catalogFixture
@@ -116,7 +119,11 @@ func TestCatalogListScreeningsJoinsAndCounts(t *testing.T) {
 		t.Errorf("StartsAt = %v, want %v", got.StartsAt, start)
 	}
 
-	total, err := cs.CountScreenings(ctx, tx, domain.ScreeningFilter{MovieID: &f.movieID, Status: &status})
+	total, err := cs.CountScreenings(
+		ctx,
+		tx,
+		domain.ScreeningFilter{MovieID: &f.movieID, Status: &status},
+	)
 	if err != nil {
 		t.Fatalf("CountScreenings() error: %v", err)
 	}
@@ -142,16 +149,48 @@ func TestCatalogScreeningFilters(t *testing.T) {
 		filter    domain.ScreeningFilter
 		wantCount int
 	}{
-		{name: "by movie", filter: domain.ScreeningFilter{MovieID: &f.movieID}, wantCount: 1},
+		{
+			name:      "by movie",
+			filter:    domain.ScreeningFilter{CinemaID: &f.cinemaID, MovieID: &f.movieID},
+			wantCount: 1,
+		},
 		{name: "by cinema", filter: domain.ScreeningFilter{CinemaID: &f.cinemaID}, wantCount: 1},
-		{name: "by hall", filter: domain.ScreeningFilter{HallID: &f.hallID}, wantCount: 1},
-		{name: "from before start", filter: domain.ScreeningFilter{From: &before}, wantCount: 1},
-		{name: "from after start", filter: domain.ScreeningFilter{From: &after}, wantCount: 0},
-		{name: "to after start", filter: domain.ScreeningFilter{To: &after}, wantCount: 1},
-		{name: "to before start (exclusive upper bound)", filter: domain.ScreeningFilter{To: &before}, wantCount: 0},
-		{name: "scheduled only", filter: domain.ScreeningFilter{Status: &scheduled}, wantCount: 1},
-		{name: "cancelled only", filter: domain.ScreeningFilter{Status: &cancelled}, wantCount: 0},
-		{name: "any status", filter: domain.ScreeningFilter{}, wantCount: 1},
+		{
+			name:      "by hall",
+			filter:    domain.ScreeningFilter{CinemaID: &f.cinemaID, HallID: &f.hallID},
+			wantCount: 1,
+		},
+		{
+			name:      "from before start",
+			filter:    domain.ScreeningFilter{CinemaID: &f.cinemaID, From: &before},
+			wantCount: 1,
+		},
+		{
+			name:      "from after start",
+			filter:    domain.ScreeningFilter{CinemaID: &f.cinemaID, From: &after},
+			wantCount: 0,
+		},
+		{
+			name:      "to after start",
+			filter:    domain.ScreeningFilter{CinemaID: &f.cinemaID, To: &after},
+			wantCount: 1,
+		},
+		{
+			name:      "to before start (exclusive upper bound)",
+			filter:    domain.ScreeningFilter{CinemaID: &f.cinemaID, To: &before},
+			wantCount: 0,
+		},
+		{
+			name:      "scheduled only",
+			filter:    domain.ScreeningFilter{CinemaID: &f.cinemaID, Status: &scheduled},
+			wantCount: 1,
+		},
+		{
+			name:      "cancelled only",
+			filter:    domain.ScreeningFilter{CinemaID: &f.cinemaID, Status: &cancelled},
+			wantCount: 0,
+		},
+		{name: "any status", filter: domain.ScreeningFilter{CinemaID: &f.cinemaID}, wantCount: 1},
 	}
 
 	for _, tc := range tests {
@@ -172,7 +211,6 @@ func TestCatalogScreeningFilters(t *testing.T) {
 				t.Errorf("CountScreenings() = %d, want %d", total, tc.wantCount)
 			}
 
-			// Every returned row must actually satisfy the filter.
 			for _, item := range items {
 				if tc.filter.MovieID != nil && item.MovieID != *tc.filter.MovieID {
 					t.Errorf("item movie %d does not match filter", item.MovieID)
@@ -192,7 +230,6 @@ func TestCatalogPagination(t *testing.T) {
 	start := time.Date(2032, 4, 1, 18, 0, 0, 0, time.UTC)
 	f := newCatalogFixture(t, ctx, tx, start)
 
-	// Add two more screenings in another hall of the same cinema.
 	hall2 := mustID(t, ctx, tx,
 		`INSERT INTO halls (cinema_id, name) VALUES ($1, 'Screen 2') RETURNING id`, f.cinemaID)
 	for i := range 2 {

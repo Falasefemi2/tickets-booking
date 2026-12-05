@@ -13,6 +13,8 @@
 BEGIN;
 
 TRUNCATE TABLE
+    booking_seats,
+    bookings,
     screening_seats,
     screenings,
     seats,

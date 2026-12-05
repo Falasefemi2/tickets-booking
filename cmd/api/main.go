@@ -13,6 +13,7 @@ import (
 
 	"github.com/Falasefemi2/ticket/internal/api"
 	"github.com/Falasefemi2/ticket/internal/auth"
+	"github.com/Falasefemi2/ticket/internal/booking"
 	"github.com/Falasefemi2/ticket/internal/catalog"
 	"github.com/Falasefemi2/ticket/internal/config"
 	"github.com/Falasefemi2/ticket/internal/platform/db"
@@ -68,6 +69,7 @@ func run(ctx context.Context, cfg config.Config, logger *slog.Logger) error {
 			DB:      pool,
 			Auth:    api.NewAuthHandler(auth.NewService(pool, cfg.SessionTTL, 0), logger),
 			Catalog: api.NewCatalogHandler(catalog.NewService(pool), logger),
+			Booking: api.NewBookingHandler(booking.NewService(pool, cfg.HoldTTL), logger),
 		}),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,

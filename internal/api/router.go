@@ -20,6 +20,7 @@ type Deps struct {
 	DB      Pinger
 	Auth    *AuthHandler
 	Catalog *CatalogHandler
+	Booking *BookingHandler
 }
 
 func NewRouter(d Deps) http.Handler {
@@ -37,6 +38,16 @@ func NewRouter(d Deps) http.Handler {
 	mux.HandleFunc("GET /v1/movies", d.Catalog.listMovies)
 	mux.HandleFunc("GET /v1/screenings", d.Catalog.listScreenings)
 	mux.HandleFunc("GET /v1/screenings/{id}", d.Catalog.getScreening)
+
+	// Public: a customer picks seats before creating an account.
+	mux.HandleFunc("GET /v1/screenings/{id}/seats", d.Booking.seatMap)
+
+	// Protected: holding a seat is an act of ownership.
+	mux.Handle("POST /v1/holds", d.Auth.requireAuth(http.HandlerFunc(d.Booking.hold)))
+	mux.Handle("DELETE /v1/holds/{id}", d.Auth.requireAuth(http.HandlerFunc(d.Booking.releaseHold)))
+	mux.Handle("POST /v1/bookings", d.Auth.requireAuth(http.HandlerFunc(d.Booking.confirm)))
+	mux.Handle("GET /v1/bookings", d.Auth.requireAuth(http.HandlerFunc(d.Booking.list)))
+	mux.Handle("GET /v1/bookings/{id}", d.Auth.requireAuth(http.HandlerFunc(d.Booking.get)))
 
 	return httpx.Chain(mux,
 		httpx.RequestID(),
