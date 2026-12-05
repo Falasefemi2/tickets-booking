@@ -1,13 +1,7 @@
-// Package domain holds the application's entities as plain Go values.
-//
-// Deliberately free of SQL, HTTP and validation tags: the same types are used
-// by stores, services and (later) JSON encoding, so they must not be shaped by
-// any one of those layers.
 package domain
 
 import "time"
 
-// Role is a user's authorisation level.
 type Role string
 
 const (
@@ -15,7 +9,6 @@ const (
 	RoleAdmin    Role = "admin"
 )
 
-// SeatType describes the physical kind of seat.
 type SeatType string
 
 const (
@@ -24,7 +17,6 @@ const (
 	SeatAccessible SeatType = "accessible"
 )
 
-// ScreeningStatus controls whether a screening sells tickets.
 type ScreeningStatus string
 
 const (
@@ -89,4 +81,30 @@ type ScreeningSeat struct {
 	ScreeningID int64
 	SeatID      int64
 	HallID      int64
+}
+
+type ScreeningView struct {
+	Screening
+
+	MovieTitle           string
+	MovieDurationMinutes int
+	MovieCertificate     string
+
+	HallName string
+
+	CinemaID       int64
+	CinemaName     string
+	CinemaCity     string
+	CinemaTimezone string
+
+	SeatsTotal int64
+}
+
+type ScreeningFilter struct {
+	CinemaID *int64
+	HallID   *int64
+	MovieID  *int64
+	From     *time.Time
+	To       *time.Time
+	Status   *ScreeningStatus
 }

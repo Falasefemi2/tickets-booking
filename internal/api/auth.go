@@ -38,7 +38,7 @@ func newUserDTO(u domain.User) userDTO {
 		Email:     u.Email,
 		FullName:  u.FullName,
 		Role:      string(u.Role),
-		CreatedAt: u.CreatedAt,
+		CreatedAt: u.CreatedAt.UTC(),
 	}
 }
 

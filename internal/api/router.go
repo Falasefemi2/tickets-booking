@@ -16,9 +16,10 @@ type Pinger interface {
 }
 
 type Deps struct {
-	Logger *slog.Logger
-	DB     Pinger
-	Auth   *AuthHandler
+	Logger  *slog.Logger
+	DB      Pinger
+	Auth    *AuthHandler
+	Catalog *CatalogHandler
 }
 
 func NewRouter(d Deps) http.Handler {
@@ -31,6 +32,11 @@ func NewRouter(d Deps) http.Handler {
 	mux.HandleFunc("POST /v1/auth/login", d.Auth.login)
 	mux.Handle("POST /v1/auth/logout", d.Auth.requireAuth(http.HandlerFunc(d.Auth.logout)))
 	mux.Handle("GET /v1/auth/me", d.Auth.requireAuth(http.HandlerFunc(d.Auth.me)))
+
+	mux.HandleFunc("GET /v1/cinemas", d.Catalog.listCinemas)
+	mux.HandleFunc("GET /v1/movies", d.Catalog.listMovies)
+	mux.HandleFunc("GET /v1/screenings", d.Catalog.listScreenings)
+	mux.HandleFunc("GET /v1/screenings/{id}", d.Catalog.getScreening)
 
 	return httpx.Chain(mux,
 		httpx.RequestID(),
