@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/Falasefemi2/ticket/internal/api"
+	"github.com/Falasefemi2/ticket/internal/auth"
 	"github.com/Falasefemi2/ticket/internal/config"
 	"github.com/Falasefemi2/ticket/internal/platform/db"
 	"github.com/Falasefemi2/ticket/migrations"
@@ -60,8 +61,12 @@ func run(ctx context.Context, cfg config.Config, logger *slog.Logger) error {
 	logger.Info("migrations applied")
 
 	srv := &http.Server{
-		Addr:              cfg.HTTPAddr,
-		Handler:           api.NewRouter(logger, pool),
+		Addr: cfg.HTTPAddr,
+		Handler: api.NewRouter(api.Deps{
+			Logger: logger,
+			DB:     pool,
+			Auth:   api.NewAuthHandler(auth.NewService(pool, cfg.SessionTTL, 0), logger),
+		}),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      20 * time.Second,

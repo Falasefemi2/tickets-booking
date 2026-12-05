@@ -85,7 +85,6 @@ type Screening struct {
 	CreatedAt      time.Time
 }
 
-// ScreeningSeat is one sellable unit: a seat offered by a screening.
 type ScreeningSeat struct {
 	ScreeningID int64
 	SeatID      int64

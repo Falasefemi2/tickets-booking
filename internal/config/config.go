@@ -11,14 +11,16 @@ import (
 )
 
 const (
-	defaultHTTPAddr = ":8080"
-	defaultLogLevel = "info"
+	defaultHTTPAddr   = ":8080"
+	defaultLogLevel   = "info"
+	defaultSessionTTL = 168 * time.Hour // 7 days
 )
 
 type Config struct {
 	HTTPAddr        string
 	DB              DBConfig
 	ShutdownTimeout time.Duration
+	SessionTTL      time.Duration
 	LogLevel        slog.Level
 }
 
@@ -74,10 +76,28 @@ func Load() (Config, error) {
 	db.LockTimeout, _ = durationEnv("DB_LOCK_TIMEOUT", &errs)
 	db.IdleInTxTimeout, _ = durationEnv("DB_IDLE_IN_TX_TIMEOUT", &errs)
 	shutdownTimeout, _ := durationEnv("SHUTDOWN_TIMEOUT", &errs)
+
+	// Optional: a sensible session lifetime is a default, not a secret.
+	sessionTTL := defaultSessionTTL
+	if raw := strings.TrimSpace(os.Getenv("SESSION_TTL")); raw != "" {
+		d, err := time.ParseDuration(raw)
+		switch {
+		case err != nil:
+			errs = append(errs, fmt.Errorf(
+				"SESSION_TTL must be a duration such as 24h or 168h, got %q", raw))
+		case d <= 0:
+			errs = append(errs, fmt.Errorf(
+				"SESSION_TTL must be greater than zero, got %q", raw))
+		default:
+			sessionTTL = d
+		}
+	}
+
 	cfg := Config{
 		HTTPAddr:        httpAddr,
 		DB:              db,
 		ShutdownTimeout: shutdownTimeout,
+		SessionTTL:      sessionTTL,
 		LogLevel:        level,
 	}
 	if len(errs) > 0 {

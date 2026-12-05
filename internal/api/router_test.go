@@ -16,11 +16,15 @@ func (s stubPinger) Ping(context.Context) error { return s.err }
 
 func testRouter(t *testing.T, p Pinger) http.Handler {
 	t.Helper()
-	return NewRouter(slog.New(slog.NewTextHandler(io.Discard, nil)), p)
+	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+	return NewRouter(Deps{
+		Logger: logger,
+		DB:     p,
+		Auth:   NewAuthHandler(nil, logger),
+	})
 }
 
 func TestHealthzIgnoresDatabase(t *testing.T) {
-	// Liveness must stay 200 even when the database is down.
 	h := testRouter(t, stubPinger{err: errors.New("database down")})
 
 	rec := httptest.NewRecorder()
@@ -38,7 +42,11 @@ func TestReadyz(t *testing.T) {
 		wantStatus int
 	}{
 		{name: "database reachable", pingErr: nil, wantStatus: http.StatusOK},
-		{name: "database unreachable", pingErr: errors.New("connection refused"), wantStatus: http.StatusServiceUnavailable},
+		{
+			name:       "database unreachable",
+			pingErr:    errors.New("connection refused"),
+			wantStatus: http.StatusServiceUnavailable,
+		},
 	}
 
 	for _, tc := range tests {

@@ -15,16 +15,27 @@ type Pinger interface {
 	Ping(ctx context.Context) error
 }
 
-func NewRouter(logger *slog.Logger, db Pinger) http.Handler {
+type Deps struct {
+	Logger *slog.Logger
+	DB     Pinger
+	Auth   *AuthHandler
+}
+
+func NewRouter(d Deps) http.Handler {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /healthz", handleHealth)
-	mux.HandleFunc("GET /readyz", handleReady(db))
+	mux.HandleFunc("GET /readyz", handleReady(d.DB))
+
+	mux.HandleFunc("POST /v1/auth/register", d.Auth.register)
+	mux.HandleFunc("POST /v1/auth/login", d.Auth.login)
+	mux.Handle("POST /v1/auth/logout", d.Auth.requireAuth(http.HandlerFunc(d.Auth.logout)))
+	mux.Handle("GET /v1/auth/me", d.Auth.requireAuth(http.HandlerFunc(d.Auth.me)))
 
 	return httpx.Chain(mux,
 		httpx.RequestID(),
-		httpx.AccessLog(logger),
-		httpx.Recoverer(logger),
+		httpx.AccessLog(d.Logger),
+		httpx.Recoverer(d.Logger),
 	)
 }
 
