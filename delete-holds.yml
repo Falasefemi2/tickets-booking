@@ -1,0 +1,18 @@
+info:
+  name: delete-holds
+  type: http
+  seq: 11
+
+http:
+  method: DELETE
+  url: http://localhost:8080/v1/holds/8XCyFVz-ptsSuh4REAsNdTRb
+  auth:
+    type: bearer
+    token: Z1M7FZKs7mCfnAF1R1NuVUfw2GCqUfEknT1d3G7DhX4
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

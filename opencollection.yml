@@ -1,0 +1,26 @@
+opencollection: 1.0.0
+
+info:
+  name: ticket-booking
+config:
+  proxy:
+    inherit: true
+    config:
+      protocol: http
+      hostname: ""
+      port: ""
+      auth:
+        username: ""
+        password: ""
+      bypassProxy: ""
+
+request:
+  auth:
+    type: bearer
+    token: Z1M7FZKs7mCfnAF1R1NuVUfw2GCqUfEknT1d3G7DhX4
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git

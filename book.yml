@@ -1,0 +1,24 @@
+info:
+  name: book
+  type: http
+  seq: 12
+
+http:
+  method: POST
+  url: http://localhost:8080/v1/bookings
+  body:
+    type: json
+    data: |-
+      {
+        "hold_id": "qvi3R2E8vQFxtvkiWcNqDBPU"
+      }
+  auth:
+    type: bearer
+    token: Z1M7FZKs7mCfnAF1R1NuVUfw2GCqUfEknT1d3G7DhX4
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

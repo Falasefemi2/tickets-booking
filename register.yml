@@ -1,0 +1,24 @@
+info:
+  name: register
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:8080/v1/auth/register
+  body:
+    type: json
+    data: |-
+      {
+        "email": "femifalase228@gmail.com",
+        "password": "falasefemi228@",
+        "full_name": "Falase femi"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

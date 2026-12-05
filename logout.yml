@@ -1,0 +1,18 @@
+info:
+  name: logout
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: http://localhost:8080/v1/auth/logout
+  auth:
+    type: bearer
+    token: alj5ttEoTvd2Yd8CP503L2nDySe9WNnKzjXbbRFeZDI
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,18 @@
+info:
+  name: seats
+  type: http
+  seq: 9
+
+http:
+  method: GET
+  url: http://localhost:8080/v1/screenings/1/seats
+  auth:
+    type: bearer
+    token: Z1M7FZKs7mCfnAF1R1NuVUfw2GCqUfEknT1d3G7DhX4
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

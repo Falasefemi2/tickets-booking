@@ -1,0 +1,25 @@
+info:
+  name: holds
+  type: http
+  seq: 10
+
+http:
+  method: POST
+  url: http://localhost:8080/v1/holds
+  body:
+    type: json
+    data: |-
+      {
+        "screening_id": 1,
+        "seat_ids": [11, 16]
+      }
+  auth:
+    type: bearer
+    token: Z1M7FZKs7mCfnAF1R1NuVUfw2GCqUfEknT1d3G7DhX4
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
