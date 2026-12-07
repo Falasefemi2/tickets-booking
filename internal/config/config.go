@@ -13,6 +13,7 @@ import (
 const (
 	defaultHTTPAddr   = ":8080"
 	defaultLogLevel   = "info"
+	defaultLogFile    = "logs/app.log"
 	defaultSessionTTL = 168 * time.Hour // 7 days
 	defaultHoldTTL    = 10 * time.Minute
 )
@@ -24,6 +25,7 @@ type Config struct {
 	SessionTTL      time.Duration
 	HoldTTL         time.Duration
 	LogLevel        slog.Level
+	LogFile         string
 }
 
 type DBConfig struct {
@@ -120,11 +122,19 @@ func Load() (Config, error) {
 		SessionTTL:      sessionTTL,
 		HoldTTL:         holdTTL,
 		LogLevel:        level,
+		LogFile:         stringEnv("LOG_FILE", defaultLogFile),
 	}
 	if len(errs) > 0 {
 		return Config{}, fmt.Errorf("invalid configuration:\n%w", errors.Join(errs...))
 	}
 	return cfg, nil
+}
+
+func stringEnv(key, fallback string) string {
+	if value := strings.TrimSpace(os.Getenv(key)); value != "" {
+		return value
+	}
+	return fallback
 }
 
 func ParseLogLevel(s string) (slog.Level, error) {

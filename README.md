@@ -68,6 +68,10 @@ the file is loaded first and never overwrites an existing variable.
 go run ./cmd/api
 ```
 
+Logs are written as JSON to `logs/app.log` and echoed to the terminal. To watch
+the file on Windows PowerShell, run `Get-Content logs/app.log -Wait`. Set
+`LOG_FILE` in `.env` to choose a different path.
+
 On startup the binary:
 
 1. loads `.env` and validates configuration;
@@ -547,6 +551,7 @@ to start without them and reports every invalid key at once. Defaults are marked
 | `SESSION_TTL` | `168h` | default 7 days |
 | `HOLD_TTL` | `10m` | default 10 minutes — how long a seat stays reserved |
 | `LOG_LEVEL` | `info` | `debug\|info\|warn\|error` |
+| `LOG_FILE` | `logs/app.log` | log file path; logs are also written to stdout |
 
 ---
 
